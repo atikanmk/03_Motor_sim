@@ -42,7 +42,7 @@ python3 -m http.server 8000
 1. Push โค้ดขึ้น repo (ดูคำสั่งด้านล่าง)
 2. ไปที่ **Settings → Pages**
 3. Source: เลือก branch `main`, folder `/ (root)` แล้ว Save
-4. รอสักครู่ เว็บจะออนไลน์ที่ `https://<username>.github.io/<repo>/`
+4. รอสักครู่ เว็บจะออนไลน์ที่ `https://<username>.github.io/<repo>/](https://atikanmk.github.io/03_Motor_sim/`
 
 ## License
 
