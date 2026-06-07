@@ -61,6 +61,24 @@
   .tag{font-family:var(--mono);font-size:10.5px;color:var(--phos);border:1px solid #1d3b35;
     padding:4px 9px;border-radius:6px;letter-spacing:.12em;background:#0b1714}
 
+  .tabs{
+    display:flex;gap:10px;padding:14px 20px 0;
+    border-bottom:1px solid var(--bezel);
+    background:linear-gradient(180deg,#101923,#0c141b);
+  }
+  .tab-btn{
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid transparent;border-bottom:none;
+    border-radius:10px 10px 0 0;padding:10px 14px;cursor:pointer;
+  }
+  .tab-btn:hover{color:var(--ink);background:#101922}
+  .tab-btn.active{
+    color:var(--phos);background:#0d141c;border-color:var(--bezel);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
   .grid{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1.05fr);gap:0}
   @media(max-width:920px){.grid{grid-template-columns:1fr}}
 
@@ -133,6 +151,56 @@
   footer{padding:10px 20px;border-top:1px solid var(--bezel);font-family:var(--mono);
     font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-align:center}
   footer b{color:#8fb0ab}
+
+  .code-shell{padding:20px}
+  .code-layout{
+    display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:16px;
+  }
+  @media(max-width:920px){.code-layout{grid-template-columns:1fr}}
+  .code-nav,.code-editor{
+    border:1px solid #16222d;border-radius:14px;background:linear-gradient(180deg,#0c141b,#091018);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.42);
+  }
+  .code-nav{padding:14px}
+  .code-title{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);
+  }
+  .code-sub{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
+  .block-list{display:grid;gap:10px;margin-top:14px}
+  .block-item{
+    width:100%;text-align:left;padding:11px 12px;border-radius:10px;background:#0c151d;
+    border:1px solid #1b2b37;color:var(--ink);
+  }
+  .block-item:hover{border-color:#2b4352;background:#101b24}
+  .block-item.active{
+    border-color:#1f6a55;background:#0b1f1b;color:var(--phos);
+    box-shadow:0 0 0 1px rgba(51,230,176,.2);
+  }
+  .block-item strong,.block-item small{display:block}
+  .block-item strong{font-size:12px}
+  .block-item small{margin-top:5px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:inherit;opacity:.8}
+
+  .code-editor{padding:14px}
+  .code-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+  .code-meta h2{margin:0;font-size:17px}
+  .code-meta p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+  .code-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .code-status{
+    margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .code-status strong{color:var(--phos)}
+  .code-editor textarea{
+    width:100%;min-height:440px;resize:vertical;border-radius:12px;border:1px solid #1d3040;
+    background:#071019;color:#d8ece9;padding:14px 15px;outline:none;
+    font:13px/1.6 var(--mono);tab-size:2;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.02), inset 0 0 40px rgba(0,0,0,.45);
+  }
+  .code-editor textarea:focus{border-color:#1f6a55;box-shadow:0 0 0 1px rgba(51,230,176,.22), inset 0 0 40px rgba(0,0,0,.45)}
+  .code-note{
+    margin-top:12px;padding:11px 12px;border-radius:10px;border:1px solid #15232e;background:#0a1218;
+    font-size:12px;color:var(--muted);line-height:1.55;
+  }
 </style>
 </head>
 <body>
@@ -147,6 +215,12 @@
     <span class="tag" id="modeTag">MODE · MANUAL</span>
   </header>
 
+  <div class="tabs" role="tablist" aria-label="Main views">
+    <button class="tab-btn active" id="tabSim" type="button" data-tab="sim" role="tab" aria-selected="true" aria-controls="panelSim">Simulator</button>
+    <button class="tab-btn" id="tabCode" type="button" data-tab="code" role="tab" aria-selected="false" aria-controls="panelCode">Block C Code</button>
+  </div>
+
+  <section class="tab-panel active" id="panelSim" role="tabpanel" aria-labelledby="tabSim">
   <div class="grid">
     <!-- LEFT : motor + controls -->
     <div class="col left">
@@ -228,6 +302,42 @@
       </div>
     </div>
   </div>
+  </section>
+
+  <section class="tab-panel" id="panelCode" role="tabpanel" aria-labelledby="tabCode">
+    <div class="code-shell">
+      <div class="code-layout">
+        <aside class="code-nav">
+          <div class="code-title">Block code workspace</div>
+          <div class="code-sub">เขียน C code แยกตาม block ของระบบจำลอง แต่ละ block จะบันทึกอิสระและเรียกกลับได้เมื่อเปิดหน้าเดิมอีกครั้ง</div>
+          <div class="block-list" id="blockList"></div>
+        </aside>
+
+        <section class="code-editor">
+          <div class="code-head">
+            <div class="code-meta">
+              <h2 id="blockTitle">-</h2>
+              <p id="blockDesc">-</p>
+            </div>
+            <div class="code-actions">
+              <button id="btnCopyCode" type="button">Copy code</button>
+              <button id="btnResetBlock" type="button" class="warn">Reset block</button>
+            </div>
+          </div>
+
+          <textarea id="blockCode" spellcheck="false" aria-label="C code editor"></textarea>
+          <div class="code-status">
+            <span id="blockKey">BLOCK · -</span>
+            <span id="blockSaved">STATUS · <strong>READY</strong></span>
+            <span id="blockSize">0 lines · 0 chars</span>
+          </div>
+          <div class="code-note">
+            โค้ดในแท็บนี้เป็นพื้นที่แก้ไขราย block สำหรับ logic ของระบบจำลอง เช่น command, inverter, current model, hall sensor และ mechanics โดยเก็บแยกตาม block เพื่อให้แก้แต่ละส่วนได้อิสระ
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
 
   <footer>PMSM · P=1 · R=<span id="footR">0.60</span>Ω · L=12mH · λ<sub>m</sub>=0.5Wb &nbsp;|&nbsp; โรเตอร์ "ล็อก" ตามสนามแม่เหล็กที่เวกเตอร์แรงดันสร้างขึ้น — หมุนลูกศรช้า ๆ จะเห็นโรเตอร์ตามมา · <b>drag to commutate</b></footer>
 </div>
@@ -255,6 +365,107 @@
     // computed each step for display
     ea:0, eb:0, va:0, vb:0, T:0,
   };
+
+  const BLOCK_STORAGE_KEY = "pmsm-block-codes-v1";
+  const BLOCK_DEFS = [
+    {
+      id:"command",
+      title:"Command / Voltage Vector",
+      desc:"กำหนดคำสั่งแรงดันและโหมด manual/auto ก่อนส่งเข้า inverter",
+      code:`typedef struct {
+  float magnitude;
+  float angle_rad;
+  int mode_auto;
+} CommandVector;
+
+void update_command(CommandVector *cmd, float vmax, float freq_hz, float dt) {
+  if (cmd->magnitude > vmax) cmd->magnitude = vmax;
+  if (cmd->mode_auto) cmd->angle_rad += 6.2831853f * freq_hz * dt;
+}`
+    },
+    {
+      id:"inverter",
+      title:"Inverter αβ → abc",
+      desc:"แปลงเวกเตอร์แรงดันเป็นแรงดันสามเฟสของอินเวอร์เตอร์",
+      code:`typedef struct {
+  float va;
+  float vb;
+  float vc;
+} InverterPhase;
+
+void inverter_from_alphabeta(float valpha, float vbeta, InverterPhase *out) {
+  out->va = valpha;
+  out->vb = -0.5f * valpha + 0.8660254f * vbeta;
+  out->vc = -0.5f * valpha - 0.8660254f * vbeta;
+}`
+    },
+    {
+      id:"bemf",
+      title:"Back-EMF Model",
+      desc:"คำนวณ back-EMF จากความเร็วเชิงไฟฟ้าและมุมโรเตอร์",
+      code:`typedef struct {
+  float ea;
+  float eb;
+} BemfState;
+
+void calc_bemf(float omega_e, float flux, float theta_e, BemfState *bemf) {
+  const float emag = omega_e * flux;
+  bemf->ea = emag * cosf(theta_e + 1.5707963f);
+  bemf->eb = emag * sinf(theta_e + 1.5707963f);
+}`
+    },
+    {
+      id:"current",
+      title:"Current Dynamics",
+      desc:"อัปเดตกระแสสเตเตอร์ในกรอบ αβ ด้วยสมการ RL + back-EMF",
+      code:`typedef struct {
+  float ialpha;
+  float ibeta;
+} CurrentState;
+
+void step_current(CurrentState *i, float valpha, float vbeta, float ea, float eb,
+                  float R, float L, float dt) {
+  const float k = dt / L;
+  const float den = 1.0f + dt * R / L;
+  i->ialpha = (i->ialpha + k * (valpha - ea)) / den;
+  i->ibeta  = (i->ibeta  + k * (vbeta  - eb)) / den;
+}`
+    },
+    {
+      id:"hall",
+      title:"Hall Sensor Logic",
+      desc:"สร้างสถานะ Hall 3 ตัวจากตำแหน่งโรเตอร์และตีความเป็น sector",
+      code:`void hall_state(float theta_e, int hall[3]) {
+  const float pos[3] = {
+    1.5707963f,
+    1.5707963f + 2.0943951f,
+    1.5707963f + 4.1887902f
+  };
+
+  for (int k = 0; k < 3; ++k) {
+    hall[k] = cosf(theta_e - pos[k]) > 0.0f ? 1 : 0;
+  }
+}`
+    },
+    {
+      id:"mechanics",
+      title:"Torque / Mechanical Plant",
+      desc:"คำนวณ torque และอัปเดตความเร็ว/มุมของโรเตอร์",
+      code:`typedef struct {
+  float omega_e;
+  float theta_e;
+  float torque;
+} MechanicalState;
+
+void step_mechanics(MechanicalState *m, float ialpha, float ibeta, float theta_e,
+                    float kt, float B, float J, float load_torque, float dt) {
+  const float iq = ibeta * cosf(theta_e) - ialpha * sinf(theta_e);
+  m->torque = kt * iq;
+  m->omega_e += dt * (m->torque - B * m->omega_e - load_torque) / J;
+  m->theta_e += dt * m->omega_e;
+}`
+    }
+  ];
 
   /* ---------- scope buffers ---------- */
   const WIN = 2.6;                 // seconds shown
@@ -291,6 +502,112 @@
   const scV=$("sc_volt").getContext("2d");
   const scC=$("sc_cur").getContext("2d");
   const scH=$("sc_hall").getContext("2d");
+  const tabButtons=[...document.querySelectorAll(".tab-btn")];
+  const tabPanels={sim:$("panelSim"),code:$("panelCode")};
+  const blockList=$("blockList");
+  const blockTitle=$("blockTitle");
+  const blockDesc=$("blockDesc");
+  const blockCode=$("blockCode");
+  const blockKey=$("blockKey");
+  const blockSaved=$("blockSaved");
+  const blockSize=$("blockSize");
+
+  function loadBlockCodes(){
+    try{
+      const raw=localStorage.getItem(BLOCK_STORAGE_KEY);
+      const parsed=raw?JSON.parse(raw):{};
+      return BLOCK_DEFS.reduce((acc,block)=>{
+        acc[block.id]=typeof parsed[block.id]==="string"?parsed[block.id]:block.code;
+        return acc;
+      },{});
+    }catch(err){
+      return BLOCK_DEFS.reduce((acc,block)=>{ acc[block.id]=block.code; return acc; },{});
+    }
+  }
+
+  const blockCodes = loadBlockCodes();
+  let activeBlockId = BLOCK_DEFS[0].id;
+
+  function saveBlockCodes(){
+    localStorage.setItem(BLOCK_STORAGE_KEY, JSON.stringify(blockCodes));
+  }
+
+  function updateBlockMetrics(text){
+    const lines=text ? text.split("\n").length : 0;
+    blockSize.textContent = lines+" lines · "+text.length+" chars";
+  }
+
+  function renderBlockNav(){
+    blockList.innerHTML="";
+    BLOCK_DEFS.forEach(block=>{
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="block-item"+(block.id===activeBlockId?" active":"");
+      btn.innerHTML="<strong>"+block.title+"</strong><small>"+block.id.toUpperCase()+"</small>";
+      btn.addEventListener("click",()=>selectBlock(block.id));
+      blockList.appendChild(btn);
+    });
+  }
+
+  function setSavedStatus(label){
+    blockSaved.innerHTML='STATUS · <strong>'+label+"</strong>";
+  }
+
+  function selectBlock(id){
+    const block = BLOCK_DEFS.find(item=>item.id===id);
+    if(!block) return;
+    activeBlockId=id;
+    blockTitle.textContent=block.title;
+    blockDesc.textContent=block.desc;
+    blockKey.textContent="BLOCK · "+block.id.toUpperCase();
+    blockCode.value=blockCodes[id];
+    updateBlockMetrics(blockCode.value);
+    setSavedStatus("READY");
+    renderBlockNav();
+  }
+
+  tabButtons.forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const key=btn.dataset.tab;
+      tabButtons.forEach(item=>{
+        const active=item===btn;
+        item.classList.toggle("active",active);
+        item.setAttribute("aria-selected",active?"true":"false");
+      });
+      Object.keys(tabPanels).forEach(name=>{
+        tabPanels[name].classList.toggle("active",name===key);
+      });
+    });
+  });
+
+  blockCode.addEventListener("input",()=>{
+    blockCodes[activeBlockId]=blockCode.value;
+    saveBlockCodes();
+    updateBlockMetrics(blockCode.value);
+    setSavedStatus("SAVED");
+  });
+
+  $("btnResetBlock").addEventListener("click",()=>{
+    const block = BLOCK_DEFS.find(item=>item.id===activeBlockId);
+    if(!block) return;
+    blockCodes[activeBlockId]=block.code;
+    saveBlockCodes();
+    blockCode.value=block.code;
+    updateBlockMetrics(block.code);
+    setSavedStatus("RESET");
+  });
+
+  $("btnCopyCode").addEventListener("click",async()=>{
+    try{
+      await navigator.clipboard.writeText(blockCode.value);
+      setSavedStatus("COPIED");
+    }catch(err){
+      setSavedStatus("COPY FAILED");
+    }
+  });
+
+  renderBlockNav();
+  selectBlock(activeBlockId);
 
   function setMode(m){
     st.mode=m;
