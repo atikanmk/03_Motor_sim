@@ -12,6 +12,8 @@
 - โหมด **Manual drag** (คุมเวกเตอร์เอง) และ **Auto-spin** (เวกเตอร์หมุนเองตามความถี่ที่ตั้ง, ค่าลบ = กลับทาง)
 - กราฟ real-time 4 จอ: **BEMF**, **Volt inverter**, **Current** (3 เฟส a/b/c) และ **Hall** (สัญญาณดิจิทัล 6-step)
 - ไฟ LED เซ็นเซอร์ Hall บนตัวมอเตอร์ + แสดงรหัส Hall และ commutation sector แบบสด
+- **Tab 2: Block C Code** สำหรับเขียน C code แยกตาม block ของระบบจำลอง
+- เก็บโค้ดของแต่ละ block แยกกันในเบราว์เซอร์ ทำให้แก้ไขและรีเซ็ตเฉพาะ block ได้อิสระ
 - ช่องกรอกค่า **R motor** ปรับได้ทันที
 - ปรับ `Vmax`, โหลด `T_load`, ความเร็ว auto-spin ได้
 
@@ -36,6 +38,12 @@
 python3 -m http.server 8000
 # เปิด http://localhost:8000
 ```
+
+จากนั้น:
+
+1. ใช้แท็บ **Simulator** สำหรับดูระบบจำลองเดิม
+2. ใช้แท็บ **Block C Code** เพื่อแก้ C code ของแต่ละ block เช่น command, inverter, BEMF, current, hall และ mechanics
+3. โค้ดแต่ละ block จะถูกจำใน `localStorage` ของเบราว์เซอร์อัตโนมัติ
 
 ## Deploy บน GitHub Pages
 
